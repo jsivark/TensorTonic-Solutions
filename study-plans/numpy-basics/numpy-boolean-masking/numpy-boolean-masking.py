@@ -1,14 +1,11 @@
 import numpy as np
 
 def row_summary(data: list, threshold: float) -> np.ndarray:
-    mask, any_l, all_l = [], [], []
-    for row in data:
-        m = [1.0 if v > threshold else 0.0 for v in row]
-        zeros = [0.0] * len(row)
-        mask.append(m)
-        any_l.append(row if 1.0 in m else zeros)
-        all_l.append(row if 0.0 not in m else zeros)
-    return np.array([mask, any_l, all_l], dtype=np.float64)
-    
-    
-    
+    """
+    Returns a float64 array of shape (3, m, n): mask, any-row, all-row.
+    """
+    data = np.asarray(data, dtype= np.float64)
+    mask = data > threshold
+    mask_any = np.any(mask ,axis=1, keepdims=True)
+    mask_all = np.all(mask, axis=1, keepdims=True)
+    return np.stack([mask, data*mask_any, data*mask_all])
